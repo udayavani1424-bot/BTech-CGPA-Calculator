@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#18b765">
+<title>B.Tech CGPA Calculator</title>
+<style>
+:root{
+  --bg:#061b12; --card:#0b291b; --card2:#0f3523; --green:#20d878;
+  --green2:#79ffad; --text:#f4fff8; --muted:#9bb8a7; --border:#1e6540;
+  --danger:#e05252; --gold:#ffd45c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{width:100%;max-width:560px;margin:auto;padding:16px}
+.page{display:none;animation:fade .18s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:none}}
+.top{text-align:center;padding:20px 8px 16px}
+.logo{width:72px;height:72px;margin:0 auto 12px;border-radius:22px;background:linear-gradient(145deg,#23df7d,#0a6e3b);display:grid;place-items:center;font-size:34px;box-shadow:0 12px 35px #0006}
+h1{font-size:27px;margin:0;color:var(--green2)}
+h2{font-size:20px;margin:0 0 15px}
+h3{font-size:16px;margin:0 0 10px}
+p{color:var(--muted);line-height:1.5}
+.card{background:linear-gradient(145deg,var(--card),#081f14);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:15px;box-shadow:0 10px 28px #0004}
+.label{display:block;font-size:13px;color:var(--muted);margin:11px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid var(--border);border-radius:11px;background:#061a11;color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--green)}
+.primary,.secondary,.danger{border:0;border-radius:12px;padding:13px 16px;font-weight:bold}
+.primary{background:var(--green);color:#032112;width:100%}
+.secondary{background:#174a30;color:#dffff0}
+.danger{background:#5b2929;color:#fff}
+.big-btn{margin-top:16px;font-size:16px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.steps{display:flex;gap:7px;margin:0 0 15px}
+.step{flex:1;text-align:center;padding:9px 3px;border-radius:10px;background:#0b2b1c;color:#789989;font-size:11px;border:1px solid #174b30}
+.step.active{background:#164e31;color:#75ffab;border-color:#2bd978}
+.sem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sem{padding:11px 3px;border-radius:10px;background:#0b2c1d;color:#c5ded0;border:1px solid var(--border);font-weight:bold}
+.sem.active{background:var(--green);color:#032112}
+.subject{border:1px solid #1d5d3b;background:#0c301f;border-radius:15px;padding:14px;margin-top:10px}
+.subject-title{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.subject-name{font-weight:bold}
+.badge{font-size:10px;padding:5px 8px;border-radius:20px;background:#174e31;color:#73ffab}
+.badge.fail{background:#592727;color:#ff9b9b}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+.meta div{background:#082318;border-radius:9px;padding:8px;text-align:center;font-size:11px;color:var(--muted)}
+.meta b{display:block;color:#fff;font-size:14px;margin-top:3px}
+.actions{display:flex;gap:8px;margin-top:11px}
+.actions button{flex:1;padding:8px;border:0;border-radius:9px}
+.empty{text-align:center;color:#78998a;padding:18px}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.result-box{background:#09251a;border:1px solid var(--border);border-radius:15px;padding:14px}
+.result-box span{font-size:11px;color:var(--muted)}
+.result-box b{display:block;font-size:25px;color:var(--green2);margin-top:5px}
+.hero-result{text-align:center;padding:25px 15px}
+.hero-result .value{font-size:62px;font-weight:800;color:var(--green2)}
+.class-box{text-align:center;border-radius:14px;padding:14px;background:#103b26;color:#aaffc9;font-weight:bold}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #1b4c32;padding:9px;text-align:left}
+th{color:var(--green2)}
+.formula{background:#071f14;border:1px solid #194d31;padding:12px;border-radius:11px;margin:8px 0;font-size:13px;overflow:auto}
+.note{font-size:11px;color:#78998a;line-height:1.5}
+.footer-actions{display:flex;gap:9px;margin-top:10px}
+.footer-actions button{flex:1}
+@media(max-width:380px){.sem-grid{grid-template-columns:repeat(2,1fr)}.summary{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- PAGE 1 -->
+<section id="page1" class="page active">
+  <div class="top">
+    <div class="logo">Σ</div>
+    <h1>B.Tech CGPA Calculator</h1>
+    <p>Calculate SGPA, CGPA, Percentage and Degree Class</p>
+  </div>
+
+  <div class="card">
+    <h2>Welcome</h2>
+    <label class="label">Student Name</label>
+    <input id="studentName" type="text" placeholder="Enter your name">
+    <button class="primary big-btn" onclick="goToPage(2)">Continue →</button>
+  </div>
+
+  <div class="card">
+    <h3>Calculation Formula</h3>
+    <div class="formula">SGPA = Σ(C<sub>i</sub> × G<sub>i</sub>) / ΣC<sub>i</sub></div>
+    <div class="formula">CGPA = Σ(C<sub>i</sub> × S<sub>i</sub>) / ΣC<sub>i</sub></div>
+    <div class="formula">Percentage = (CGPA − 0.5) × 10</div>
+  </div>
+
+  <div class="card">
+    <h3>R23 Grade Points</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Marks</th><th>Grade</th><th>Points</th></tr>
+        <tr><td>≥ 90</td><td>S</td><td>10</td></tr>
+        <tr><td>80–89</td><td>A</td><td>9</td></tr>
+        <tr><td>70–79</td><td>B</td><td>8</td></tr>
+        <tr><td>60–69</td><td>C</td><td>7</td></tr>
+        <tr><td>50–59</td><td>D</td><td>6</td></tr>
+        <tr><td>40–49</td><td>E</td><td>5</td></tr>
+        <tr><td>&lt; 40</td><td>F</td><td>0</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 2 -->
+<section id="page2" class="page">
+  <div class="top">
+    <h1>Semester Details</h1>
+    <p id="welcomeName"></p>
+  </div>
+
+  <div class="steps">
+    <div class="step">1. Student</div><div class="step active">2. Subjects</div><div class="step">3. Result</div>
+  </div>
+
+  <div class="card">
+    <h2>Select Semester</h2>
+    <div class="sem-grid" id="semGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="formHeading">Add Subject</h2>
+    <label class="label">Subject Name</label>
+    <input id="subjectName" type="text" placeholder="Enter subject name">
+
+    <div class="row">
+      <div>
+        <label class="label">Grade</label>
+        <select id="grade">
+          <option value="S">S — 10 Points</option>
+          <option value="A">A — 9 Points</option>
+          <option value="B">B — 8 Points</option>
+          <option value="C">C — 7 Points</option>
+          <option value="D">D — 6 Points</option>
+          <option value="E">E — 5 Points</option>
+          <option value="F">F — 0 Points</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">Credits</label>
+        <input id="credits" type="number" min="0.01" step="any" placeholder="Enter credits">
+      </div>
+    </div>
+
+    <label class="label">Status</label>
+    <select id="status">
+      <option value="Passed">Passed</option>
+      <option value="Backlog">Backlog</option>
+    </select>
+
+    <button class="primary big-btn" id="saveSubjectBtn" onclick="saveSubject()">+ Add Subject</button>
+    <div class="note">Select the Grade. Grade Points are automatic. Credits are entered by the student; there is no fixed credit value.</div>
+  </div>
+
+  <div class="card">
+    <h2>Subjects — <span id="selectedSem">1.1</span></h2>
+    <div id="subjectList"></div>
+  </div>
+
+  <div class="card">
+    <div class="footer-actions">
+      <button class="secondary" onclick="saveAll()">💾 Save</button>
+      <button class="primary" onclick="goToPage(3)">View Result →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 3 -->
+<section id="page3" class="page">
+  <div class="top">
+    <h1>Final Result</h1>
+    <p id="resultName"></p>
+  </div>
+
+  <div class="steps">
+    <div class="step">1. Student</div><div class="step">2. Subjects</div><div class="step active">3. Result</div>
+  </div>
+
+  <div class="card hero-result">
+    <div class="label">Final CGPA</div>
+    <div class="value" id="finalCGPA">0.00</div>
+    <div id="degreeClass" class="class-box">Pass Class</div>
+  </div>
+
+  <div class="card">
+    <div class="summary">
+      <div class="result-box"><span>Percentage</span><b id="percentage">0.00%</b></div>
+      <div class="result-box"><span>Total Credits</span><b id="resultCredits">0</b></div>
+      <div class="result-box"><span>Backlogs</span><b id="resultBacklogs">0</b></div>
+      <div class="result-box"><span>Semesters Added</span><b id="semestersAdded">0</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Semester-wise SGPA</h2>
+    <div id="sgpaList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Degree Class</h2>
+    <div class="note">
+      First Class with Distinction: ≥ 7.5 CGPA<br>
+      First Class: ≥ 6.5 CGPA<br>
+      Second Class: ≥ 5.5 to &lt; 6.5 CGPA<br>
+      Pass Class: ≥ 5.0 to &lt; 5.5 CGPA
+    </div>
+  </div>
+
+  <div class="card">
+    <button class="primary" onclick="goToPage(2)">← Edit Subjects</button>
+    <button class="danger big-btn" onclick="clearAll()">Delete All Data</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var semesters=["1.1","1.2","2.1","2.2","3.1","3.2","4.1","4.2"];
+  var data={name:"",subjects:{}};
+  var currentSem="1.1";
+  var editingId=null;
+
+  semesters.forEach(function(s){data.subjects[s]=[];});
+
+  function loadData(){
+    try{
+      var raw=localStorage.getItem("btechCGPA_R23");
+      if(raw){
+        var saved=JSON.parse(raw);
+        if(saved && saved.name!==undefined) data.name=saved.name;
+        if(saved && saved.subjects){
+          semesters.forEach(function(s){
+            if(Array.isArray(saved.subjects[s])) data.subjects[s]=saved.subjects[s];
+          });
+        }
+      }
+    }catch(e){}
+    document.getElementById("studentName").value=data.name||"";
+  }
+
+  window.saveAll=function(){
+    data.name=document.getElementById("studentName").value.trim()||data.name||"";
+    try{localStorage.setItem("btechCGPA_R23",JSON.stringify(data));alert("Data saved successfully.");}
+    catch(e){alert("Could not save data in this browser.");}
+  };
+
+  window.goToPage=function(n){
+    if(n===2){
+      var name=document.getElementById("studentName").value.trim();
+      if(name) data.name=name;
+      if(!data.name){alert("Please enter your name first.");return;}
+      saveSilent();
+      document.getElementById("welcomeName").textContent="Student: "+data.name;
+      document.getElementById("page1").classList.remove("active");
+      document.getElementById("page3").classList.remove("active");
+      document.getElementById("page2").classList.add("active");
+      renderSubjects();
+    }
+    if(n===3){
+      saveSilent();
+      renderResult();
+      document.getElementById("page1").classList.remove("active");
+      document.getElementById("page2").classList.remove("active");
+      document.getElementById("page3").classList.add("active");
+      window.scrollTo(0,0);
+    }
+  };
+
+  function saveSilent(){
+    try{localStorage.setItem("btechCGPA_R23",JSON.stringify(data));}catch(e){}
+  }
+
+  function gradeFromMarks(m){
+    if(m>=90)return {grade:"S",points:10};
+    if(m>=80)return {grade:"A",points:9};
+    if(m>=70)return {grade:"B",points:8};
+    if(m>=60)return {grade:"C",points:7};
+    if(m>=50)return {grade:"D",points:6};
+    if(m>=40)return {grade:"E",points:5};
+    return {grade:"F",points:0};
+  }
+
+  function buildSemesters(){
+    var grid=document.getElementById("semGrid");
+    grid.innerHTML="";
+    semesters.forEach(function(s){
+      var b=document.createElement("button");
+      b.className="sem"+(s===currentSem?" active":"");
+      b.textContent=s;
+      b.onclick=function(){
+        currentSem=s; editingId=null; resetForm(); renderSubjects();
+      };
+      grid.appendChild(b);
+    });
+  }
+
+  function renderSubjects(){
+    buildSemesters();
+    document.getElementById("selectedSem").textContent=currentSem;
+    var list=document.getElementById("subjectList");
+    list.innerHTML="";
+    var arr=data.subjects[currentSem];
+
+    if(!arr.length){
+      list.innerHTML='<div class="empty">No subjects added in '+currentSem+'.</div>';
+      return;
+    }
+
+    arr.forEach(function(s){
+      var d=document.createElement("div");
+      d.className="subject";
+      d.innerHTML=
+        '<div class="subject-title"><div class="subject-name">'+escapeHTML(s.name)+'</div>'+
+        '<span class="badge '+(s.status==="Backlog"?"fail":"")+'">'+s.status+'</span></div>'+
+        '<div class="meta">'+
+        '<div>Grade<b>'+s.grade+'</b></div>'+
+        '<div>Points<b>'+s.points+'</b></div>'+
+        '<div>Credits<b>'+s.credits+'</b></div></div>';
+
+      var actions=document.createElement("div");actions.className="actions";
+      var edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";
+      edit.onclick=function(){startEdit(s.id);};
+      var del=document.createElement("button");del.className="danger";del.textContent="Delete";
+      del.onclick=function(){deleteSubject(s.id);};
+      actions.appendChild(edit);actions.appendChild(del);d.appendChild(actions);
+      list.appendChild(d);
+    });
+  }
+
+  function escapeHTML(x){
+    return String(x).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  window.saveSubject=function(){
+    var name=document.getElementById("subjectName").value.trim();
+    var grade=document.getElementById("grade").value;
+    var credits=Number(document.getElementById("credits").value);
+    var status=document.getElementById("status").value;
+
+    if(!name){alert("Enter Subject Name.");return;}
+    if(!Number.isFinite(credits)||credits<=0){alert("Enter valid subject credits.");return;}
+
+    var gradePoints={S:10,A:9,B:8,C:7,D:6,E:5,F:0};
+    var points=gradePoints[grade];
+    if(status==="Backlog"){grade="F";points=0;}
+
+    var obj={id:editingId||String(Date.now())+Math.random(),name:name,grade:grade,points:points,credits:credits,status:status};
+
+    if(editingId){
+      data.subjects[currentSem]=data.subjects[currentSem].map(function(x){return x.id===editingId?obj:x;});
+    }else{
+      data.subjects[currentSem].push(obj);
+    }
+    saveSilent();resetForm();renderSubjects();
+  };
+
+  function startEdit(id){
+    var s=data.subjects[currentSem].find(function(x){return x.id===id;});
+    if(!s)return;
+    editingId=id;
+    document.getElementById("subjectName").value=s.name;
+    document.getElementById("grade").value=s.grade;
+    document.getElementById("credits").value=s.credits;
+    document.getElementById("status").value=s.status;
+    document.getElementById("formHeading").textContent="Edit Subject";
+    document.getElementById("saveSubjectBtn").textContent="✓ Update Subject";
+    window.scrollTo(0,240);
+  }
+
+  function resetForm(){
+    document.getElementById("subjectName").value="";
+    document.getElementById("grade").value="S";
+    document.getElementById("credits").value="";
+    document.getElementById("status").value="Passed";
+    document.getElementById("formHeading").textContent="Add Subject";
+    document.getElementById("saveSubjectBtn").textContent="+ Add Subject";
+    editingId=null;
+  }
+
+  function deleteSubject(id){
+    if(!confirm("Delete this subject?"))return;
+    data.subjects[currentSem]=data.subjects[currentSem].filter(function(x){return x.id!==id;});
+    saveSilent();renderSubjects();
+  }
+
+  window.clearAll=function(){
+    if(!confirm("Delete ALL student data and subjects?"))return;
+    data={name:"",subjects:{}};
+    semesters.forEach(function(s){data.subjects[s]=[];});
+    try{localStorage.removeItem("btechCGPA_R23");}catch(e){}
+    location.reload();
+  };
+
+  function getSemesterResult(s){
+    var arr=data.subjects[s], credits=0, weighted=0;
+    arr.forEach(function(x){credits+=Number(x.credits);weighted+=Number(x.credits)*Number(x.points);});
+    return {credits:credits,weighted:weighted,sgpa:credits?weighted/credits:0};
+  }
+
+  function renderResult(){
+    document.getElementById("resultName").textContent="Student: "+(data.name||"");
+    var totalCredits=0,totalWeighted=0,backlogs=0,semCount=0;
+    var sgpaHTML="";
+
+    semesters.forEach(function(s){
+      var r=getSemesterResult(s);
+      if(data.subjects[s].length)semCount++;
+      totalCredits+=r.credits;
+      totalWeighted+=r.weighted;
+      data.subjects[s].forEach(function(x){if(x.status==="Backlog"||x.grade==="F")backlogs++;});
+      if(data.subjects[s].length){
+        sgpaHTML+='<div class="subject"><div class="row"><b>'+s+'</b><span class="badge">SGPA '+r.sgpa.toFixed(2)+'</span></div>'+
+        '<div class="meta"><div>Credits<b>'+r.credits+'</b></div><div>Subjects<b>'+data.subjects[s].length+'</b></div><div>Backlogs<b>'+data.subjects[s].filter(function(x){return x.status==="Backlog"||x.grade==="F";}).length+'</b></div></div></div>';
+      }
+    });
+
+    /*
+      CGPA is calculated exactly from the user's stated formula:
+      Σ(Ci × Si) / ΣCi, where Si is the semester SGPA.
+      Since each semester SGPA is credit-weighted, this is equivalent
+      to the overall weighted subject-grade calculation.
+    */
+    var cgpa=totalCredits?totalWeighted/totalCredits:0;
+    var percentage=(cgpa-0.5)*10;
+    if(percentage<0)percentage=0;
+
+    var cls="Not Eligible";
+    if(cgpa>=7.5)cls="First Class with Distinction";
+    else if(cgpa>=6.5)cls="First Class";
+    else if(cgpa>=5.5)cls="Second Class";
+    else if(cgpa>=5.0)cls="Pass Class";
+
+    document.getElementById("finalCGPA").textContent=cgpa.toFixed(2);
+    document.getElementById("percentage").textContent=percentage.toFixed(2)+"%";
+    document.getElementById("resultCredits").textContent=totalCredits;
+    document.getElementById("resultBacklogs").textContent=backlogs;
+    document.getElementById("semestersAdded").textContent=semCount;
+    document.getElementById("degreeClass").textContent=cls;
+    document.getElementById("sgpaList").innerHTML=sgpaHTML||'<div class="empty">No semester data added.</div>';
+  }
+
+  document.getElementById("status").onchange=function(){
+    if(this.value==="Backlog"){
+      document.getElementById("grade").value="F";
+    }
+  };
+
+  loadData();
+})();
+</script>
+</body>
+</html>
